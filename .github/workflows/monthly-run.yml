@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  # 检查当前北京时间是否在 2026-01-01 至 2027-12-31 之间
+  # 检查当前北京时间是否在 2026-01-01 至 2030-12-31 之间
   check-date:
     runs-on: ubuntu-latest
     outputs:
@@ -21,7 +21,7 @@ jobs:
           # 使用北京时间获取当前日期（格式 YYYYMMDD）
           BEIJING_DATE=$(TZ='Asia/Shanghai' date +%Y%m%d)
           START=20260101
-          END=20271231
+          END=20301231
           if [ "$BEIJING_DATE" -ge "$START" ] && [ "$BEIJING_DATE" -le "$END" ]; then
             echo "should_run=true" >> $GITHUB_OUTPUT
             echo "✅ 当前北京时间 $BEIJING_DATE 在有效范围内，将执行同步"
