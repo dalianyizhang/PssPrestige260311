@@ -1,18 +1,17 @@
 package crawl;
 
 import Do.CrewDo;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.extern.log4j.Log4j;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
-import pojo.Enums.Collection;
 import pojo.Enums.Rarity;
 import pojo.Enums.Special;
 import pojo.Equipments;
 import utils.CrawlHtml;
+
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Vector;
@@ -79,7 +78,8 @@ public class CrawlCrewsInfo {
         crewDo.setRarity(Rarity.valueOf(formatStr4Enum(element.attr("Rarity"))).name_zh);
         crewDo.setEquipments(Equipments.parseMask(parseInt(element.attr("EquipmentMask"))).toString());
         crewDo.setSpecial(Special.tranPssName(element.attr("SpecialAbilityType")).name_zh);
-        crewDo.setCollection(Objects.requireNonNull(Collection.valueOf(parseInt(element.attr("CollectionDesignId")))).name_zh);
+        crewDo.setCollectionId(parseInt(element.attr("CollectionDesignId")));
+
 
         crewDo.setHp(parseFloat(element.attr("FinalHp")));
         crewDo.setAttack(parseFloat(element.attr("FinalAttack")));

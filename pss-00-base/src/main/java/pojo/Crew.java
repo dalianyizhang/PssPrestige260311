@@ -1,10 +1,10 @@
 package pojo;
 
+import Do.CollectionDo;
 import Do.CrewDo;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import pojo.Enums.Collection;
 import pojo.Enums.Rarity;
 import pojo.Enums.Special;
 
@@ -24,7 +24,7 @@ public class Crew {
     private Rarity rarity; //星级
     private Equipments equipments; //装备
     private Special special; //技能
-    private Collection collection; //团队
+    private CollectionDo collection; //团队
     private CrewStats crewStats; //所有属性值
 
     public Crew(int id) {
@@ -36,18 +36,18 @@ public class Crew {
         this.name_en = name;
     }
 
-    public Crew(int id, Rarity rarity){
+    public Crew(int id, Rarity rarity) {
         this.id = id;
         this.rarity = rarity;
     }
 
-    public CrewDo toCrewDo(){
+    public CrewDo toCrewDo() {
         CrewDo res = new CrewDo(id, rarity.name_en);
         res.setName_en(name_en);
         res.setName_zh(name_zh);
         res.setEquipments(equipments.toString());
         res.setSpecial(special.name_en);
-        res.setCollection(collection.name_en);
+        res.setCollectionId(collection != null ? collection.getId() : -1);
         res.setCrewStats(crewStats);
         return res;
     }
@@ -59,6 +59,7 @@ public class Crew {
                 ",name=" + name_zh +
                 ",rarity=" + rarity.name() +
                 ",equipments=" + equipments.toString() +
+                ",collection=" + collection +
                 "'}";
     }
 

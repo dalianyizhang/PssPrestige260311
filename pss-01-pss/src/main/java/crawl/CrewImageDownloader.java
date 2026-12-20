@@ -18,6 +18,9 @@ import java.util.Objects;
 import java.util.Vector;
 import java.util.stream.Collectors;
 
+/**
+ *
+ */
 @Log4j
 public class CrewImageDownloader {
     private final String baseDir;

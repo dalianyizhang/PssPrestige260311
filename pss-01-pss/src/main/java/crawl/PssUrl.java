@@ -15,6 +15,7 @@ public class PssUrl {
     public static final String BASE2 = "https://api2.pixelstarships.com";
     public static final String SETTING = "%s/SettingService/getLatestVersion3?languageKey=zh-CN&deviceType=DeviceTypeAndroid";
     public static final String CREW_ALL = "%s/CharacterService/ListAllCharacterDesigns2?languageKey=zh-CN";
+    public static final String COLLECTION_ALL = "%s/CollectionService/ListAllCollectionDesigns?languageKey=zh-CN";
     public static final String PRESTIGE_TO = "%s/CharacterService/PrestigeCharacterTo?characterDesignId=%s";
     public static final String PRESTIGE_FROM = "%s/CharacterService/PrestigeCharacterFrom?characterDesignId=%s";
 

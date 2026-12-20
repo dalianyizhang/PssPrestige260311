@@ -1,8 +1,10 @@
 package crawl;
 
+import Do.CollectionDo;
 import Do.CrewDo;
 import Do.PrestigeDo;
 import lombok.extern.log4j.Log4j;
+import pojo.CollectionRegistry;
 import pojo.Enums.Rarity;
 import utils.*;
 
@@ -10,8 +12,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -39,6 +39,7 @@ public class PSSCrawlFileAPI {
     public static void crawlCrewAndPrestige(String outputPath) {
         String baseUrl = new PssUrl().getBaseUrl();
         String crewUrl = String.format(PssUrl.CREW_ALL, baseUrl);
+        String collectionUrl = String.format(PssUrl.COLLECTION_ALL, baseUrl);
         CrawlCrewsInfo crawlCrews = new CrawlCrewsInfo();
         CrawlPrestigeInfo crawlPrestige = new CrawlPrestigeInfo();
 
@@ -46,6 +47,19 @@ public class PSSCrawlFileAPI {
         List<Integer> preTo = new Vector<>();
         List<Integer> preFrom = new Vector<>();
 
+        // 0. 爬取并注册 Collection 设计数据
+        log.info(">>>>> 正在爬取 Collection 设计数据:" + collectionUrl);
+        String collectionHtml = CrawlHtml.getHtmlBySelenium(collectionUrl);
+        CollectionRegistry.loadFromHtml(collectionHtml);
+        if (!CollectionRegistry.isLoaded()) {
+            throw new IllegalStateException("CollectionRegistry 加载失败，终止后续爬取");
+        }
+        // 0.1 导出 collection_all.csv
+        List<String[]> collectionRows = CollectionRegistry.getAll().stream()
+                .map(CollectionDo::getData4Str)
+                .collect(Collectors.toCollection(Vector::new));
+        collectionRows.add(0, CollectionDo.getHeader4Str());
+        CSVUtils.writeCsv(collectionRows, outputPath, "collection_all");
 
         // 1.爬取船员基本信息
         // 1.1 原始数据
