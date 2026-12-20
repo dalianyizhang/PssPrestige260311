@@ -2,12 +2,12 @@ package Do;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.log4j.Log4j;
 import org.jsoup.nodes.Element;
 
 import static utils.StringUtils.*;
 
-@Log4j2
+@Log4j
 @Data
 @NoArgsConstructor
 public class CollectionDo {
