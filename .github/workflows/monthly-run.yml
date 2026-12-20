@@ -3,22 +3,22 @@ name: 每月自动更新
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 1 1 * *'          # 每月 1 号 1:00 UTC（北京时间 9:00）
-    - cron: '0 5 1-10 4 *'       # 4 月 1-10 日 5:00 UTC（北京时间 13:00）
+    - cron: '0 1 1 * *'    # 每月 1 号 1 点 UTC
 
 permissions:
   contents: write
 
 jobs:
-  # 检查年份范围（2026-2027）
+  # 检查当前北京时间是否在 2026-01-01 至 2027-12-31 之间
   check-date:
     runs-on: ubuntu-latest
     outputs:
       should_run: ${{ steps.check.outputs.should_run }}
     steps:
-      - name: 检查年份范围（北京时间）
+      - name: 检查日期范围（北京时间）
         id: check
         run: |
+          # 使用北京时间获取当前日期（格式 YYYYMMDD）
           BEIJING_DATE=$(TZ='Asia/Shanghai' date +%Y%m%d)
           START=20260101
           END=20271231
@@ -29,29 +29,9 @@ jobs:
             echo "should_run=false" >> $GITHUB_OUTPUT
             echo "⏭️ 当前北京时间 $BEIJING_DATE 不在有效范围内，跳过同步"
           fi
-
-  # 检查是否为 4 月 1-10 日（用于新调度）
-  check-april:
-    runs-on: ubuntu-latest
-    outputs:
-      should_run: ${{ steps.april.outputs.should_run }}
-    steps:
-      - name: 检查是否在 4 月 1-10 日（北京时间）
-        id: april
-        run: |
-          DAY=$(TZ='Asia/Shanghai' date +%d)
-          MONTH=$(TZ='Asia/Shanghai' date +%m)
-          if [ "$MONTH" = "04" ] && [ "$DAY" -ge 1 ] && [ "$DAY" -le 10 ]; then
-            echo "should_run=true" >> $GITHUB_OUTPUT
-          else
-            echo "should_run=false" >> $GITHUB_OUTPUT
-          fi
-
   sync-data:
-    needs: [check-date, check-april]
-    if: |
-      (needs.check-date.outputs.should_run == 'true') ||
-      (needs.check-april.outputs.should_run == 'true')
+    needs: check-date
+    if: needs.check-date.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
@@ -72,6 +52,22 @@ jobs:
         run: |
           mvn clean install -pl pss-00-base -am
           mvn compile exec:java -pl pss-01-pss -Dexec.mainClass="crawl.Main" -Dexec.cleanupDaemonThreads=false
+
+      # 新增：打包前校验关键产物是否齐全。
+      # 若 CollectionRegistry 加载失败或 CSV 未正常写出，
+      # 提前失败比推送一份缺列/缺表的数据给下游要好。
+      - name: 校验关键产物
+        run: |
+          set -e
+          echo "== downloads 目录内容 =="
+          ls -la downloads
+          for f in crew_all.csv collection_all.csv valid_until.txt; do
+            if [ ! -s "downloads/${f}" ]; then
+              echo "❌ 缺少关键文件或为空: downloads/${f}"
+              exit 1
+            fi
+          done
+          echo "✅ 关键产物齐全"
 
       - name: 整理数据并打包为 zip
         run: |
@@ -119,10 +115,19 @@ jobs:
             echo "# Pss 合成数据仓库" > README.md
             echo "" >> README.md
             echo "此分支仅存储数据，每月1号自动从官网拉取一次最新的合成数据。" >> README.md
+            echo "" >> README.md
+            echo "## 数据结构说明" >> README.md
+            echo "" >> README.md
+            echo "- \`collection_all.csv\`：动态抓取的团队（Collection）设计表，含 ID、中文名、组合人数范围、增益类型/数值、触发类型/概率、技能名、描述、图标ID。" >> README.md
+            echo "- \`crew_all.csv\` / \`crew_{rarity}.csv\`：全体船员及按星级分类的船员表。其中 **团队 列已拆分为「团队ID」+「团队」两列**（"团队ID" 可关联 \`collection_all.csv\` 的 ID）。" >> README.md
+            echo "- \`prestige_to_{id}.csv\` / \`prestige_from_{id}.csv\`：合成关系的目标 / 材料方向表。" >> README.md
+            echo "- \`crew/{id}.png\`：由 head / body / leg 三部分合成后的船员立绘。" >> README.md
+            echo "- \`valid_until.txt\`：本次数据的 UTC 日期戳。" >> README.md
           fi
           echo "" >> README.md
           echo "## ${DATE} 更新" >> README.md
           echo "- 更新时间: $(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M:%S')" >> README.md
+          echo "- 变更要点: 团队（Collection）改为动态抓取；\`crew_all.csv\` 新增「团队ID」列（团队列现为两列）；新增 \`collection_all.csv\`。" >> README.md
 
       - name: 配置 Git 用户
         run: |
